@@ -1,0 +1,1305 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#684832">
+<title>M&Z jewelry_shop.online</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{--brown:#684832;--dark:#38271d;--tan:#a98261;--cream:#f7f0e8;--paper:#fffdf9;--line:#e8dbce;--text:#352920}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#fffdf9ed;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:27px;color:var(--brown);font-weight:bold;letter-spacing:2px}
+.sub{font-size:9px;letter-spacing:2px;color:#92775f}
+.headbtn,.btn{border:0;border-radius:5px;padding:11px 15px;background:var(--brown);color:white;font-weight:bold;font-size:13px}
+.headbtn{background:var(--cream);color:var(--brown)}
+.hero{padding:46px 22px;background:linear-gradient(135deg,#806047,#422d21);color:white;text-align:center}
+.hero small{letter-spacing:3px;color:#e6d2bd}
+.hero h1{font:bold 38px/1.12 Georgia,serif;margin:15px 0}
+.hero p{font-size:14px;color:#f1e5d8;line-height:1.6}
+.hero .btn{background:#f2e4d5;color:#4a3325;margin-top:12px}
+.section{padding:30px 16px}
+.section h2{font:bold 27px Georgia,serif;margin:0 0 18px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.search{padding:11px;border:1px solid var(--line);border-radius:5px;min-width:180px;flex:1;max-width:300px}
+.filters{display:flex;gap:7px;overflow:auto;padding:5px 0 16px}
+.chip{border:1px solid var(--line);background:white;color:var(--brown);border-radius:30px;padding:8px 13px;white-space:nowrap;font-size:12px}
+.chip.active{background:var(--brown);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);background:white;border-radius:7px;overflow:hidden;cursor:pointer}
+.photo{height:180px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:#9c8068;font:40px Georgia}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:12px}
+.category{font-size:10px;color:#9b795d;text-transform:uppercase;letter-spacing:1px}
+.info h3{font:20px Georgia;margin:6px 0}
+.desc{font-size:12px;color:#8b7b6e;min-height:30px;line-height:1.4}
+.price{font-weight:bold}
+.cardbottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.add{background:var(--brown);color:white;border:0;border-radius:4px;padding:9px;font-size:11px}
+.about{background:var(--cream);padding:32px 20px;text-align:center;line-height:1.7;font-size:14px}
+.gallery img{width:100%;height:160px;object-fit:cover;border-radius:6px}
+.gallery figure{margin:0}
+.gallery figcaption{font-size:11px;color:#8b7b6e;padding:5px}
+.footer{background:var(--dark);color:#e8d8c8;padding:25px;text-align:center;font-size:11px}
+.shade{position:fixed;inset:0;background:#0007;z-index:10;display:none}
+.shade.show{display:block}
+.drawer{position:absolute;right:0;top:0;height:100%;width:min(430px,100%);background:var(--paper);padding:18px;display:flex;flex-direction:column}
+.drawerhead{display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:none;font-size:27px;color:var(--brown)}
+#cartlist{overflow:auto;flex:1}
+.cartrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}
+.cartrow img{width:58px;height:60px;object-fit:cover;background:var(--cream)}
+.cartrow div{flex:1;font-size:12px}
+.qty button{border:1px solid var(--line);background:white;padding:4px 9px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.box{background:var(--paper);padding:22px;border-radius:8px;width:min(500px,100%);max-height:92vh;overflow:auto;position:relative}
+.box h2{font:26px Georgia;margin:0 0 15px}
+.field{display:block;margin:12px 0;font-size:12px;color:#725a47}
+.field input,.field textarea,.field select{display:block;width:100%;padding:11px;margin-top:6px;border:1px solid var(--line);border-radius:4px;background:white}
+.muted{color:#907f70;font-size:11px;line-height:1.5}
+.admin{display:none;background:#f5eee6;padding:20px 15px}
+.admin details{background:white;border:1px solid var(--line);padding:12px;margin:10px 0;border-radius:6px}
+.admin summary{font-weight:bold;color:var(--brown);cursor:pointer}
+.adminrow{border-bottom:1px solid var(--line);padding:10px 0;font-size:12px}
+.adminrow button{margin:5px 4px 0 0}
+.tiny{padding:7px 9px;font-size:11px}
+.notice,.status{padding:10px;background:#f1e6d9;color:#684832;border-radius:5px;font-size:11px;line-height:1.5;margin:10px 0}
+.status{font-size:12px}
+.hidden{display:none!important}
+.product-modal{display:none;position:fixed;inset:0;z-index:30;background:#0008;align-items:center;justify-content:center;padding:12px}
+.product-modal.show{display:flex}
+.product-window{background:var(--paper);width:min(850px,100%);max-height:94vh;overflow:auto;border-radius:9px;position:relative}
+.product-close{position:absolute;right:12px;top:10px;z-index:2;border:0;background:#fffdf9;color:var(--brown);border-radius:50%;width:38px;height:38px;font-size:25px}
+.product-content{display:grid;grid-template-columns:1fr 1fr}
+.product-big-photo{background:var(--cream);min-height:330px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;overflow:hidden}
+.product-big-photo img{width:100%;height:100%;max-height:520px;object-fit:contain}
+.product-details{padding:30px 24px}
+.product-details h2{font:30px Georgia;margin:12px 0;color:var(--dark)}
+.product-details .product-price{font-size:23px;font-weight:bold;color:var(--brown);margin:18px 0}
+.product-description{font-size:14px;line-height:1.7;color:#806f60;white-space:pre-wrap}
+.product-actions{display:grid;gap:10px;margin-top:25px}
+.product-actions button,.product-actions a{width:100%;padding:14px;text-align:center;text-decoration:none}
+.contact-button{display:block;background:var(--cream);color:var(--brown);border-radius:5px;font-weight:bold;font-size:13px}
+.zoom-view{display:none;position:fixed;inset:0;z-index:40;background:#17110d;align-items:center;justify-content:center;padding:15px}
+.zoom-view.show{display:flex}
+.zoom-view img{max-width:100%;max-height:90vh;object-fit:contain;touch-action:pinch-zoom}
+.zoom-view button{position:absolute;top:15px;right:18px;z-index:2;border:0;background:white;color:var(--brown);border-radius:50%;width:42px;height:42px;font-size:27px}
+@media(max-width:600px){.product-content{grid-template-columns:1fr}.product-big-photo{min-height:280px;height:42vh}.product-details{padding:20px}.product-details h2{font-size:25px}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:240px}.section{padding:45px max(22px,8vw)}.hero{padding:70px 15%}.gallery img{height:220px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div><div class="logo">M&Z</div><div class="sub">JEWELRY SHOP</div></div>
+<button class="headbtn" id="cartopen">Кошик <b id="count">0</b></button>
+</header>
+
+<section class="hero" id="home">
+<small id="eyebrow">ПРИКРАСИ, ЩО РОЗПОВІДАЮТЬ ТВОЮ ІСТОРІЮ</small>
+<h1 id="heroTitle">Маленькі деталі. Великий настрій.</h1>
+<p id="heroText">Прикраси, які хочеться носити щодня.</p>
+<button class="btn" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Переглянути каталог</button>
+</section>
+
+<section class="section" id="catalog">
+<div class="toprow">
+<h2>Каталог прикрас</h2>
+<input class="search" id="search" placeholder="Знайти прикрасу...">
+</div>
+<div class="filters" id="filters"></div>
+<div class="grid" id="products"><p class="muted">Завантажуємо товари...</p></div>
+</section>
+
+<section class="about" id="about">
+<h2 id="aboutTitle">Трохи про нас</h2>
+<p id="aboutText">M&Z — простір красивих деталей і прикрас, які доповнюють твій стиль. Обирай те, що до душі саме тобі.</p>
+</section>
+
+<section class="section">
+<h2 id="galleryTitle">Наша атмосфера</h2>
+<div class="grid gallery" id="gallery"></div>
+</section>
+
+<footer class="footer">
+<div class="logo" style="color:#f0dfcf">M&Z</div>
+<p id="footerText">Прикраси для твоїх особливих моментів.</p>
+© <span id="year"></span> M&Z jewelry_shop.online<br>
+<button class="headbtn tiny" id="adminEntry" style="margin-top:12px">Вхід адміністратора</button>
+</footer>
+
+<div class="shade" id="cartshade">
+<div class="drawer">
+<div class="drawerhead"><h2>Кошик</h2><button class="close" id="cartclose">×</button></div>
+<div id="cartlist"></div>
+<p><b>Разом: <span id="total">0 ₴</span></b></p>
+<button class="btn" id="checkout">Оформити замовлення</button>
+<p class="muted">Доставку й оплату узгодимо в особистих повідомленнях.</p>
+</div>
+</div>
+
+<div class="modal" id="checkoutModal">
+<div class="box">
+<button class="close" style="position:absolute;right:15px;top:10px" id="checkoutClose">×</button>
+<h2>Оформлення замовлення</h2>
+<p class="muted">Заповни дані, щоб оформити замовлення.</p>
+<form id="orderForm">
+<label class="field">Ім’я<input name="name" required maxlength="80"></label>
+<label class="field">Номер телефону<input name="phone" type="tel" required maxlength="30"></label>
+<label class="field">Місто<input name="city" required maxlength="100"></label>
+<label class="field">Коментар<textarea name="comment" rows="2"></textarea></label>
+<button class="btn" style="width:100%">Підтвердити замовлення</button>
+</form>
+</div>
+</div>
+
+<div class="modal" id="resultModal">
+<div class="box">
+<h2>Замовлення підготовлено!</h2>
+<p class="muted">Скопіюй повідомлення та надішли продавцю в особисті повідомлення.</p>
+<textarea id="orderText" rows="10" style="width:100%;padding:10px;border:1px solid var(--line)"></textarea>
+<button class="btn" id="copyOrder" style="width:100%;margin-top:10px">Скопіювати текст</button>
+<a class="btn" id="sellerLink" href="https://www.tiktok.com/@mz_jewelry.0" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:9px">Перейти до продавця в TikTok</a>
+<button class="headbtn" id="resultClose" style="width:100%;margin-top:9px">Закрити</button>
+</div>
+</div>
+
+<div class="product-modal" id="productModal">
+<div class="product-window">
+<button class="product-close" id="productClose">×</button>
+<div class="product-content">
+<div class="product-big-photo" id="productBigPhoto"></div>
+<div class="product-details">
+<div class="category" id="detailCategory"></div>
+<h2 id="detailName"></h2>
+<div class="product-price" id="detailPrice"></div>
+<p class="product-description" id="detailDescription"></p>
+<div class="product-actions">
+<button class="btn" id="detailAdd">Додати до кошика</button>
+<a class="contact-button" id="detailContact" href="https://www.tiktok.com/@mz_jewelry.0" target="_blank" rel="noopener">Зв’язатися з продавцем</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="zoom-view" id="zoomView">
+<button id="zoomClose">×</button>
+<img id="zoomPhoto" alt="Фото товару">
+</div>
+
+<section class="admin section" id="admin">
+<h2>Панель адміністратора</h2>
+<p class="muted">Увійди через обліковий запис, створений у Supabase → Authentication → Users.</p>
+<div class="notice">Використовуй пошту й пароль адміністратора Supabase. Не вставляй у цей файл service_role або secret key.</div>
+
+<div id="loginArea">
+<form id="loginForm">
+<label class="field">Електронна пошта<input name="email" type="email" required autocomplete="username"></label>
+<label class="field">Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="btn">Увійти</button>
+</form>
+</div>
+
+<div id="adminStatus" class="status hidden"></div>
+<button class="headbtn hidden" id="adminLogout">Вийти з редактора</button>
+
+<div id="adminArea" class="hidden">
+
+<details open>
+<summary>Категорії магазину</summary>
+<p class="muted">Ці розділи будуть однаковими для всіх відвідувачів магазину.</p>
+<form id="categoryForm">
+<label class="field">Назва нового розділу<input name="name" required maxlength="50" placeholder="Наприклад, Підвіски"></label>
+<button class="btn">Додати категорію</button>
+</form>
+<div id="manageCategories"></div>
+</details>
+
+<details>
+<summary>Додати товар</summary>
+<form id="productForm">
+<label class="field">Назва<input name="name" required maxlength="150"></label>
+<label class="field">Категорія<select name="category" id="productCategory" required></select></label>
+<label class="field">Ціна у гривнях<input name="price" type="number" min="0" step="0.01" required></label>
+<label class="field">Опис<textarea name="description"></textarea></label>
+<label class="field">Фотографія<input name="photo" type="file" accept="image/*"></label>
+<button class="btn">Зберегти товар</button>
+</form>
+</details>
+
+<details>
+<summary>Товари магазину</summary>
+<div id="manageProducts"></div>
+</details>
+
+<details>
+<summary>Тексти сайту</summary>
+<p class="muted">Зміни тут зберігаються в Supabase і відображаються на всіх пристроях.</p>
+<form id="textForm">
+<label class="field">Напис над заголовком<input name="eyebrow"></label>
+<label class="field">Заголовок<input name="heroTitle"></label>
+<label class="field">Текст на першому екрані<textarea name="heroText"></textarea></label>
+<label class="field">Заголовок «Трохи про нас»<input name="aboutTitle"></label>
+<label class="field">Текст «Трохи про нас»<textarea name="aboutText"></textarea></label>
+<label class="field">Заголовок галереї<input name="galleryTitle"></label>
+<label class="field">Текст унизу сайту<input name="footerText"></label>
+<button class="btn">Зберегти тексти</button>
+</form>
+</details>
+
+<details>
+<summary>Фотографії галереї</summary>
+<form id="galleryForm">
+<label class="field">Фотографія<input name="photo" type="file" accept="image/*" required></label>
+<label class="field">Підпис<input name="caption"></label>
+<button class="btn">Додати до галереї</button>
+</form>
+<div id="manageGallery"></div>
+</details>
+
+<details>
+<summary>Налаштування особистих повідомлень</summary>
+<form id="settingsForm">
+<label class="field">Посилання на TikTok / Instagram / Telegram<input name="url" type="url" placeholder="https://..."></label>
+<label class="field">Текст для замовлення<textarea name="message"></textarea></label>
+<button class="btn">Зберегти налаштування</button>
+</form>
+</details>
+
+</div>
+</section>
+
+<script>
+const SUPABASE_URL='https://xkuydsbnhqbzlkrjpatd.supabase.co';
+const SUPABASE_KEY='sb_publishable_BWDX4OcF2k179X4agdntlg_S9skbGvk';
+
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const STORAGE_BUCKET='product-images';
+const LOCAL_KEY='mz_jewelry_shop_local_v2';
+const TIKTOK_URL='https://www.tiktok.com/@mz_jewelry.0';
+
+const defaults={
+gallery:[],
+cart:[],
+settings:{
+url:TIKTOK_URL,
+message:'Вітаю! Хочу оформити замовлення в M&Z jewelry_shop.online 🤎'
+},
+content:{
+eyebrow:'ПРИКРАСИ, ЩО РОЗПОВІДАЮТЬ ТВОЮ ІСТОРІЮ',
+heroTitle:'Маленькі деталі. Великий настрій.',
+heroText:'Прикраси, які хочеться носити щодня.',
+aboutTitle:'Трохи про нас',
+aboutText:'M&Z — простір красивих деталей і прикрас, які доповнюють твій стиль. Обирай те, що до душі саме тобі.',
+galleryTitle:'Наша атмосфера',
+footerText:'Прикраси для твоїх особливих моментів.'
+}
+};
+
+let localData;
+
+try{
+localData={
+...defaults,
+...JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')
+};
+localData.gallery=localData.gallery||[];
+localData.cart=localData.cart||[];
+localData.settings={...defaults.settings,...(localData.settings||{})};
+localData.content={...defaults.content,...(localData.content||{})};
+}catch(e){
+localData={...defaults,cart:[],gallery:[]};
+}
+
+let products=[];
+let categories=[];
+let category='Усі';
+let isAdmin=false;
+let selectedProduct=null;
+
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('uk-UA')+' ₴';
+
+function saveLocal(){
+try{
+localStorage.setItem(LOCAL_KEY,JSON.stringify(localData));
+}catch(e){
+alert('Не вдалося зберегти локальні налаштування.');
+}
+}
+
+function esc(s=''){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function photoHTML(src,alt){
+return src
+?`<img src="${esc(src)}" alt="${esc(alt)}">`
+:'<span>✧</span>';
+}
+
+function status(message,isError=false){
+$('adminStatus').textContent=message;
+$('adminStatus').classList.remove('hidden');
+$('adminStatus').style.background=isError?'#f8dddd':'#f1e6d9';
+}
+
+function applyContent(){
+Object.entries(localData.content).forEach(([id,value])=>{
+const el=$(id);
+if(el)el.textContent=value;
+});
+}
+
+/* ЗАГРУЗКА ОБЩИХ ТЕКСТОВ ИЗ SUPABASE */
+
+async function loadContent(){
+const {data,error}=await supabaseClient
+.from('site_settings')
+.select('setting_value')
+.eq('setting_key','content')
+.maybeSingle();
+
+if(error){
+console.error('Помилка завантаження текстів:',error);
+return;
+}
+
+if(data && data.setting_value){
+localData.content={
+...defaults.content,
+...data.setting_value
+};
+}
+
+applyContent();
+
+if(isAdmin)fillTextForm();
+}
+
+function fillTextForm(){
+const form=$('textForm');
+
+Object.keys(defaults.content).forEach(key=>{
+if(form.elements[key]){
+form.elements[key].value=localData.content[key]||'';
+}
+});
+}
+
+function getSellerUrl(){
+return localData.settings.url||TIKTOK_URL;
+}
+
+/* КАТЕГОРИИ */
+
+async function loadCategories(){
+const {data,error}=await supabaseClient
+.from('categories')
+.select('id,name,sort_order')
+.order('sort_order',{ascending:true})
+.order('name',{ascending:true});
+
+if(error){
+console.error(error);
+$('filters').innerHTML='<span class="muted">Не вдалося завантажити категорії.</span>';
+if(isAdmin)status('Помилка завантаження категорій: '+error.message,true);
+return;
+}
+
+categories=data||[];
+renderFilters();
+renderCategorySelect();
+
+if(isAdmin)renderCategoryAdmin();
+}
+
+function renderFilters(){
+const names=['Усі',...categories.map(c=>c.name)];
+
+if(!names.includes(category))category='Усі';
+
+$('filters').innerHTML=names.map(n=>
+`<button class="chip ${category===n?'active':''}" data-cat="${esc(n)}">${esc(n)}</button>`
+).join('');
+}
+
+function renderCategorySelect(selected){
+const sel=$('productCategory');
+if(!sel)return;
+
+const list=categories.length?categories:[{name:'Інше'}];
+
+sel.innerHTML=list.map(c=>
+`<option value="${esc(c.name)}">${esc(c.name)}</option>`
+).join('');
+
+if(selected&&list.some(c=>c.name===selected))sel.value=selected;
+}
+
+/* ТОВАРЫ */
+
+async function loadProducts(){
+const {data,error}=await supabaseClient
+.from('products')
+.select('id,name,category,description,price,image_url,is_active,sort_order,created_at')
+.eq('is_active',true)
+.order('sort_order',{ascending:true})
+.order('created_at',{ascending:false});
+
+if(error){
+console.error(error);
+$('products').innerHTML='<p class="muted">Не вдалося завантажити товари.</p>';
+return;
+}
+
+products=data||[];
+render();
+}
+
+async function loadAdminProducts(){
+if(!isAdmin)return;
+
+const {data,error}=await supabaseClient
+.from('products')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(error){
+status('Не вдалося завантажити товари: '+error.message,true);
+return;
+}
+
+products=data||[];
+render();
+}
+
+function render(){
+applyContent();
+
+const term=$('search').value.toLowerCase();
+
+const visible=products.filter(p=>
+p.is_active&&
+(category==='Усі'||p.category===category)&&
+(`${p.name} ${p.description||''} ${p.category}`).toLowerCase().includes(term)
+);
+
+$('products').innerHTML=visible.length
+?visible.map(p=>`
+<article class="card" data-product="${p.id}">
+<div class="photo">${photoHTML(p.image_url,p.name)}</div>
+<div class="info">
+<div class="category">${esc(p.category)}</div>
+<h3>${esc(p.name)}</h3>
+<p class="desc">${esc(p.description||'')}</p>
+<div class="cardbottom">
+<span class="price">${money(p.price)}</span>
+<button class="add" data-add="${p.id}">До кошика +</button>
+</div>
+</div>
+</article>
+`).join('')
+:'<p class="muted">Товарів поки немає.</p>';
+
+$('gallery').innerHTML=localData.gallery.map(g=>
+`<figure>${photoHTML(g.photo,g.caption)}<figcaption>${esc(g.caption)}</figcaption></figure>`
+).join('');
+
+renderCart();
+
+if(isAdmin){
+renderAdminProducts();
+renderGalleryAdmin();
+renderCategoryAdmin();
+}
+}
+
+/* КОРЗИНА */
+
+function renderCart(){
+$('count').textContent=localData.cart.reduce((s,x)=>s+x.qty,0);
+
+$('cartlist').innerHTML=localData.cart.map(x=>{
+const p=products.find(y=>y.id===x.id);
+if(!p)return '';
+
+return `
+<div class="cartrow">
+${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'<div class="photo" style="width:58px;height:60px">✧</div>'}
+<div>
+<b>${esc(p.name)}</b>
+<p>${money(p.price)}</p>
+<div class="qty">
+<button data-qty="${p.id}" data-step="-1">−</button>
+${x.qty}
+<button data-qty="${p.id}" data-step="1">+</button>
+</div>
+</div>
+<button class="close" data-remove="${p.id}">×</button>
+</div>`;
+}).join('')||'<p class="muted">Кошик поки порожній.</p>';
+
+$('total').textContent=money(localData.cart.reduce((s,x)=>{
+const p=products.find(y=>y.id===x.id);
+return s+(p?Number(p.price)*x.qty:0);
+},0));
+}
+
+function addToCart(p){
+const item=localData.cart.find(x=>x.id===p.id);
+if(item)item.qty++;
+else localData.cart.push({id:p.id,qty:1});
+
+saveLocal();
+renderCart();
+}
+
+/* ОКНО ТОВАРА */
+
+function openProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+
+selectedProduct=p;
+
+$('detailCategory').textContent=p.category||'Прикраса';
+$('detailName').textContent=p.name;
+$('detailPrice').textContent=money(p.price);
+$('detailDescription').textContent=p.description||'';
+
+$('productBigPhoto').innerHTML=p.image_url
+?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}">`
+:'<span style="font:55px Georgia;color:#9c8068">✧</span>';
+
+$('detailContact').href=getSellerUrl();
+$('productModal').classList.add('show');
+}
+
+function closeProduct(){
+$('productModal').classList.remove('show');
+selectedProduct=null;
+}
+
+function closeZoom(){
+$('zoomView').classList.remove('show');
+$('zoomPhoto').src='';
+}
+
+/* ЗАГРУЗКА ФОТО */
+
+async function uploadProductPhoto(file){
+if(!file)return '';
+
+if(!file.type.startsWith('image/'))
+throw new Error('Обери файл зображення.');
+
+if(file.size>5*1024*1024)
+throw new Error('Фото має бути менше 5 МБ.');
+
+const ext=(file.name.split('.').pop()||'jpg')
+.toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+
+const path=`${Date.now()}-${crypto.randomUUID()}.${ext}`;
+
+const {error}=await supabaseClient.storage
+.from(STORAGE_BUCKET)
+.upload(path,file,{
+cacheControl:'3600',
+upsert:false,
+contentType:file.type
+});
+
+if(error)throw error;
+
+return supabaseClient.storage
+.from(STORAGE_BUCKET)
+.getPublicUrl(path).data.publicUrl;
+}
+
+/* ОБРАБОТЧИКИ */
+
+$('products').addEventListener('click',e=>{
+const add=e.target.closest('[data-add]');
+
+if(add){
+const p=products.find(x=>x.id===add.dataset.add);
+if(p){
+addToCart(p);
+$('cartshade').classList.add('show');
+}
+return;
+}
+
+const card=e.target.closest('[data-product]');
+if(card)openProduct(card.dataset.product);
+});
+
+$('productClose').onclick=closeProduct;
+
+$('productModal').addEventListener('click',e=>{
+if(e.target===$('productModal'))closeProduct();
+});
+
+$('detailAdd').onclick=()=>{
+if(!selectedProduct)return;
+addToCart(selectedProduct);
+closeProduct();
+$('cartshade').classList.add('show');
+};
+
+$('productBigPhoto').onclick=()=>{
+if(!selectedProduct?.image_url)return;
+$('zoomPhoto').src=selectedProduct.image_url;
+$('zoomView').classList.add('show');
+};
+
+$('zoomClose').onclick=closeZoom;
+
+$('zoomView').addEventListener('click',e=>{
+if(e.target===$('zoomView'))closeZoom();
+});
+
+$('cartlist').addEventListener('click',e=>{
+const q=e.target.closest('[data-qty]');
+const r=e.target.closest('[data-remove]');
+
+if(r){
+localData.cart=localData.cart.filter(x=>x.id!==r.dataset.remove);
+}
+
+if(q){
+const item=localData.cart.find(x=>x.id===q.dataset.qty);
+if(item)item.qty+=Number(q.dataset.step);
+localData.cart=localData.cart.filter(x=>x.qty>0);
+}
+
+saveLocal();
+renderCart();
+});
+
+$('cartopen').onclick=()=>$('cartshade').classList.add('show');
+$('cartclose').onclick=()=>$('cartshade').classList.remove('show');
+
+$('checkout').onclick=()=>{
+if(!localData.cart.length)return;
+$('cartshade').classList.remove('show');
+$('checkoutModal').classList.add('show');
+};
+
+$('checkoutClose').onclick=()=>$('checkoutModal').classList.remove('show');
+
+$('search').oninput=render;
+
+$('filters').onclick=e=>{
+const b=e.target.closest('[data-cat]');
+if(!b)return;
+category=b.dataset.cat;
+renderFilters();
+render();
+};
+
+/* ЗАКАЗ */
+
+$('orderForm').onsubmit=e=>{
+e.preventDefault();
+
+const f=new FormData(e.target);
+
+const items=localData.cart.map(x=>{
+const p=products.find(y=>y.id===x.id);
+return p?{name:p.name,price:Number(p.price),qty:x.qty}:null;
+}).filter(Boolean);
+
+if(!items.length){
+alert('У кошику немає доступних товарів.');
+return;
+}
+
+const total=items.reduce((s,x)=>s+x.price*x.qty,0);
+
+const order={
+name:f.get('name'),
+phone:f.get('phone'),
+city:f.get('city'),
+comment:f.get('comment')
+};
+
+const message=[
+localData.settings.message,
+`Ім’я: ${order.name}`,
+`Телефон: ${order.phone}`,
+`Місто: ${order.city}`,
+'',
+'Замовлення:',
+...items.map(x=>`• ${x.name} — ${x.qty} шт. × ${money(x.price)}`),
+`Разом: ${money(total)}`,
+order.comment?`Коментар: ${order.comment}`:'',
+'Давайте уточнимо доставку й оплату.'
+].filter(Boolean).join('\n');
+
+$('orderText').value=message;
+$('sellerLink').href=getSellerUrl();
+
+localData.cart=[];
+saveLocal();
+renderCart();
+
+$('checkoutModal').classList.remove('show');
+$('resultModal').classList.add('show');
+e.target.reset();
+};
+
+$('copyOrder').onclick=async()=>{
+try{
+await navigator.clipboard.writeText($('orderText').value);
+$('copyOrder').textContent='Скопійовано ✓';
+}catch(e){
+$('orderText').select();
+document.execCommand('copy');
+$('copyOrder').textContent='Скопійовано ✓';
+}
+};
+
+$('resultClose').onclick=()=>$('resultModal').classList.remove('show');
+
+/* ВХОД АДМИНИСТРАТОРА */
+
+$('adminEntry').onclick=()=>{
+$('admin').style.display='block';
+$('admin').scrollIntoView({behavior:'smooth'});
+};
+
+async function openAdmin(){
+isAdmin=true;
+
+$('loginArea').classList.add('hidden');
+$('adminArea').classList.remove('hidden');
+$('adminLogout').classList.remove('hidden');
+
+await loadContent();
+fillTextForm();
+await loadCategories();
+await loadAdminProducts();
+fillTextForm();
+}
+
+$('loginForm').onsubmit=async e=>{
+e.preventDefault();
+
+const f=new FormData(e.target);
+
+const {error}=await supabaseClient.auth.signInWithPassword({
+email:f.get('email'),
+password:f.get('password')
+});
+
+if(error){
+status('Не вдалося увійти: '+error.message,true);
+return;
+}
+
+await openAdmin();
+status('Вхід виконано. Можна керувати магазином.');
+};
+
+$('adminLogout').onclick=async()=>{
+await supabaseClient.auth.signOut();
+
+isAdmin=false;
+$('adminArea').classList.add('hidden');
+$('loginArea').classList.remove('hidden');
+$('adminLogout').classList.add('hidden');
+
+status('Ви вийшли з панелі.');
+await loadProducts();
+};
+
+supabaseClient.auth.getSession().then(async({data})=>{
+if(data.session){
+await openAdmin();
+}
+});
+
+/* КАТЕГОРИИ */
+
+$('categoryForm').onsubmit=async e=>{
+e.preventDefault();
+if(!isAdmin)return;
+
+const form=e.target;
+const name=String(new FormData(form).get('name')||'').trim();
+
+if(!name){
+alert('Введи назву категорії.');
+return;
+}
+
+if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){
+alert('Така категорія вже існує.');
+return;
+}
+
+const {error}=await supabaseClient.from('categories').insert({
+name,
+sort_order:categories.length+1
+});
+
+if(error){
+status('Не вдалося додати категорію: '+error.message,true);
+return;
+}
+
+form.reset();
+status('Категорію додано.');
+await loadCategories();
+};
+
+async function renameCategory(id){
+const c=categories.find(x=>x.id===id);
+if(!c)return;
+
+const next=prompt('Нова назва категорії:',c.name);
+if(next===null)return;
+
+const name=next.trim();
+
+if(!name){
+alert('Назва не може бути порожньою.');
+return;
+}
+
+if(categories.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){
+alert('Така категорія вже існує.');
+return;
+}
+
+const {error:productError}=await supabaseClient
+.from('products').update({category:name}).eq('category',c.name);
+
+if(productError){
+status('Не вдалося оновити товари: '+productError.message,true);
+return;
+}
+
+const {error}=await supabaseClient
+.from('categories').update({name}).eq('id',id);
+
+if(error){
+status('Не вдалося перейменувати категорію: '+error.message,true);
+return;
+}
+
+if(category===c.name)category=name;
+
+status('Категорію перейменовано.');
+await loadCategories();
+await loadAdminProducts();
+}
+
+async function deleteCategory(id){
+const c=categories.find(x=>x.id===id);
+if(!c)return;
+
+if(!confirm(`Видалити категорію «${c.name}»? Товари з неї буде перенесено в «Інше».`))return;
+
+if(c.name==='Інше'){
+alert('Категорію «Інше» не можна видалити.');
+return;
+}
+
+let other=categories.find(x=>x.name==='Інше');
+
+if(!other){
+const {data,error}=await supabaseClient
+.from('categories').insert({name:'Інше',sort_order:999}).select().single();
+
+if(error){
+status('Не вдалося створити категорію «Інше»: '+error.message,true);
+return;
+}
+other=data;
+}
+
+const {error:moveError}=await supabaseClient
+.from('products').update({category:'Інше'}).eq('category',c.name);
+
+if(moveError){
+status('Не вдалося перенести товари: '+moveError.message,true);
+return;
+}
+
+const {error}=await supabaseClient
+.from('categories').delete().eq('id',id);
+
+if(error){
+status('Не вдалося видалити категорію: '+error.message,true);
+return;
+}
+
+if(category===c.name)category='Усі';
+
+status('Категорію видалено.');
+await loadCategories();
+await loadAdminProducts();
+}
+
+function renderCategoryAdmin(){
+$('manageCategories').innerHTML=categories.map(c=>`
+<div class="adminrow">
+<b>${esc(c.name)}</b><br>
+<button class="headbtn tiny" data-cat-edit="${c.id}">Перейменувати</button>
+${c.name!=='Інше'
+?`<button class="btn tiny" style="background:#a33" data-cat-delete="${c.id}">Видалити</button>`
+:'<span class="muted">Основна категорія</span>'}
+</div>
+`).join('')||'<p class="muted">Категорій поки немає.</p>';
+}
+
+$('manageCategories').addEventListener('click',async e=>{
+const edit=e.target.closest('[data-cat-edit]');
+const del=e.target.closest('[data-cat-delete]');
+
+if(edit)await renameCategory(edit.dataset.catEdit);
+if(del)await deleteCategory(del.dataset.catDelete);
+});
+
+/* ДОБАВЛЕНИЕ ТОВАРА */
+
+$('productForm').onsubmit=async e=>{
+e.preventDefault();
+
+if(!isAdmin){
+alert('Спочатку увійди як адміністратор.');
+return;
+}
+
+const form=e.target;
+const fd=new FormData(form);
+const button=form.querySelector('button');
+
+button.disabled=true;
+button.textContent='Зберігаємо...';
+
+try{
+const image_url=await uploadProductPhoto(fd.get('photo'));
+
+const payload={
+name:String(fd.get('name')).trim(),
+category:fd.get('category'),
+price:Number(fd.get('price')),
+description:String(fd.get('description')||''),
+image_url,
+is_active:true
+};
+
+const {error}=await supabaseClient.from('products').insert(payload);
+
+if(error)throw error;
+
+form.reset();
+renderCategorySelect();
+
+status('Товар успішно збережено в Supabase!');
+await loadAdminProducts();
+
+}catch(err){
+console.error(err);
+status('Помилка збереження: '+err.message,true);
+}finally{
+button.disabled=false;
+button.textContent='Зберегти товар';
+}
+};
+
+/* РЕДАКТИРОВАНИЕ ТОВАРОВ */
+
+async function editProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+
+const name=prompt('Назва товару:',p.name);
+if(name===null)return;
+
+const priceText=prompt('Ціна у гривнях:',p.price);
+if(priceText===null)return;
+
+const price=Number(priceText);
+
+if(!name.trim()||!Number.isFinite(price)||price<0){
+alert('Перевір назву та ціну.');
+return;
+}
+
+const description=prompt('Опис товару:',p.description||'');
+if(description===null)return;
+
+const categoryValue=prompt(
+'Категорія. Доступні: '+categories.map(c=>c.name).join(', '),
+p.category
+);
+
+if(categoryValue===null)return;
+
+if(!categories.some(c=>c.name===categoryValue.trim())){
+alert('Спочатку додай цю категорію.');
+return;
+}
+
+const {error}=await supabaseClient.from('products')
+.update({
+name:name.trim(),
+price,
+description,
+category:categoryValue.trim()
+})
+.eq('id',id);
+
+if(error){
+status('Помилка редагування: '+error.message,true);
+return;
+}
+
+status('Товар оновлено.');
+await loadAdminProducts();
+}
+
+async function hideProduct(id){
+if(!confirm('Приховати цей товар у магазині?'))return;
+
+const {error}=await supabaseClient
+.from('products').update({is_active:false}).eq('id',id);
+
+if(error){
+status('Помилка: '+error.message,true);
+return;
+}
+
+status('Товар приховано.');
+await loadAdminProducts();
+}
+
+async function showProduct(id){
+const {error}=await supabaseClient
+.from('products').update({is_active:true}).eq('id',id);
+
+if(error){
+status('Помилка: '+error.message,true);
+return;
+}
+
+status('Товар знову показується в магазині.');
+await loadAdminProducts();
+}
+
+async function deleteProduct(id){
+const p=products.find(x=>x.id===id);
+
+if(!confirm('Видалити товар назавжди? Цю дію не можна скасувати.'))return;
+
+const {error}=await supabaseClient
+.from('products').delete().eq('id',id);
+
+if(error){
+status('Не вдалося видалити товар: '+error.message,true);
+return;
+}
+
+if(p?.image_url){
+try{
+const marker='/'+STORAGE_BUCKET+'/';
+const index=p.image_url.indexOf(marker);
+
+if(index!==-1){
+const path=decodeURIComponent(
+p.image_url.substring(index+marker.length).split('?')[0]
+);
+
+await supabaseClient.storage.from(STORAGE_BUCKET).remove([path]);
+}
+}catch(err){
+console.warn(err);
+}
+}
+
+localData.cart=localData.cart.filter(x=>x.id!==id);
+saveLocal();
+
+status('Товар видалено назавжди.');
+await loadAdminProducts();
+}
+
+function renderAdminProducts(){
+$('manageProducts').innerHTML=products.map(p=>`
+<div class="adminrow">
+<b>${esc(p.name)}</b> · ${money(p.price)} · ${p.is_active?'Активний':'Прихований'}<br>
+<button class="headbtn tiny" data-edit="${p.id}">Редагувати</button>
+${p.is_active
+?`<button class="headbtn tiny" data-hide="${p.id}">Приховати</button>`
+:`<button class="headbtn tiny" data-show="${p.id}">Показати</button>`}
+<button class="btn tiny" style="background:#a33" data-delete="${p.id}">Видалити назавжди</button>
+</div>
+`).join('')||'<p class="muted">Товарів поки немає.</p>';
+}
+
+$('manageProducts').addEventListener('click',async e=>{
+const edit=e.target.closest('[data-edit]');
+const hide=e.target.closest('[data-hide]');
+const show=e.target.closest('[data-show]');
+const del=e.target.closest('[data-delete]');
+
+if(edit)await editProduct(edit.dataset.edit);
+if(hide)await hideProduct(hide.dataset.hide);
+if(show)await showProduct(show.dataset.show);
+if(del)await deleteProduct(del.dataset.delete);
+});
+
+/* СОХРАНЕНИЕ ТЕКСТОВ В SUPABASE */
+
+$('textForm').onsubmit=async e=>{
+e.preventDefault();
+
+if(!isAdmin){
+alert('Спочатку увійди як адміністратор.');
+return;
+}
+
+const form=e.target;
+const button=form.querySelector('button');
+const f=new FormData(form);
+
+const newContent={};
+
+for(const key of Object.keys(defaults.content)){
+newContent[key]=String(f.get(key)||'');
+}
+
+button.disabled=true;
+button.textContent='Зберігаємо...';
+
+try{
+const {error}=await supabaseClient
+.from('site_settings')
+.upsert({
+setting_key:'content',
+setting_value:newContent,
+updated_at:new Date().toISOString()
+},{
+onConflict:'setting_key'
+});
+
+if(error)throw error;
+
+localData.content=newContent;
+applyContent();
+
+status('Тексти успішно збережено! Вони однакові на всіх пристроях.');
+
+}catch(err){
+console.error(err);
+status('Помилка збереження текстів: '+err.message,true);
+}finally{
+button.disabled=false;
+button.textContent='Зберегти тексти';
+}
+};
+
+/* ГАЛЕРЕЯ */
+
+$('galleryForm').onsubmit=async e=>{
+e.preventDefault();
+
+const f=e.target;
+const fd=new FormData(f);
+
+try{
+const photo=await uploadProductPhoto(fd.get('photo'));
+
+localData.gallery.unshift({
+id:crypto.randomUUID(),
+photo,
+caption:String(fd.get('caption')||'')
+});
+
+saveLocal();
+render();
+f.reset();
+
+status('Фото галереї додано. Галерея поки зберігається локально.');
+}catch(err){
+status('Не вдалося завантажити фото: '+err.message,true);
+}
+};
+
+$('manageGallery').addEventListener('click',e=>{
+const b=e.target.closest('[data-gdel]');
+if(!b)return;
+
+localData.gallery=localData.gallery.filter(g=>g.id!==b.dataset.gdel);
+saveLocal();
+render();
+});
+
+function renderGalleryAdmin(){
+$('manageGallery').innerHTML=localData.gallery.map(g=>`
+<div class="adminrow">
+${esc(g.caption)}
+<button class="headbtn tiny" data-gdel="${g.id}">Видалити</button>
+</div>
+`).join('');
+}
+
+/* НАСТРОЙКИ ССЫЛКИ И СООБЩЕНИЯ */
+
+$('settingsForm').elements.url.value=localData.settings.url||TIKTOK_URL;
+$('settingsForm').elements.message.value=localData.settings.message;
+
+$('settingsForm').onsubmit=e=>{
+e.preventDefault();
+
+const f=new FormData(e.target);
+
+localData.settings.url=String(f.get('url')||'').trim()||TIKTOK_URL;
+localData.settings.message=String(f.get('message')||'');
+
+saveLocal();
+
+status('Налаштування збережено на цьому пристрої.');
+};
+
+/* ЗАКРЫТИЕ ОКОН */
+
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'){
+closeZoom();
+closeProduct();
+$('cartshade').classList.remove('show');
+$('checkoutModal').classList.remove('show');
+$('resultModal').classList.remove('show');
+}
+});
+
+/* ЗАПУСК */
+
+$('year').textContent=new Date().getFullYear();
+
+render();
+loadCategories();
+loadProducts();
+loadContent();
+
+</script>
+</body>
+</html>
